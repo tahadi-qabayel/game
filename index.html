@@ -176,8 +176,32 @@ button:disabled{cursor:default;opacity:.92}
   background:var(--bg);
   border:1px solid var(--line);
 }
+.picked{
+  border:2px solid var(--primary)!important;
+  background:var(--soft)!important;
+  color:var(--ink)!important;
+}
 .ok{background:var(--ok)!important;color:#fff!important;border-color:var(--ok)!important}
 .no{background:var(--no)!important;color:#fff!important;border-color:var(--no)!important}
+.timer-wrap{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.timer-bar{
+  height:8px;
+  width:100%;
+  background:var(--line);
+  border-radius:999px;
+  overflow:hidden;
+}
+.timer-bar i{
+  display:block;
+  height:100%;
+  width:100%;
+  background:var(--primary);
+  transition:width 1s linear;
+}
 .center{text-align:center}
 p{margin:4px 0}
 .modal-backdrop{
@@ -326,7 +350,7 @@ const app=document.getElementById('app');
 const modalRoot=document.getElementById('modalRoot');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
-let db,uid,me,room,ref,R,n,timer,limit,done,start;
+let db,uid,me,room,ref,R,n,tick,timer,limit,done,start,timeLeft,pickedBtn,curRight;
 let W={};
 function closeModal(){modalRoot.innerHTML='';}
 function openModal(title,body){
@@ -360,6 +384,7 @@ async function boot(){
   }
 }
 function home(){
+  clearInterval(tick);clearTimeout(timer);clearTimeout(limit);
   say('ميدان القبايل','مين يتصدر اليوم?',`
     <div id="top"></div>
     <input id="a" list="t" maxlength="20" placeholder="اكتب قبيلتك" value="${esc(me||'')}">
@@ -392,7 +417,7 @@ function home(){
     openModal('المجالات',`<div class="chips">${T.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div><p class="sub">يشمل الشعراء، الأيام، الصحابة، والأنساب (١٠٢ سؤال).</p>`);
   };
   document.getElementById('mHow').onclick=()=>{
-    openModal('طريقة اللعب',`<p>١. اكتب قبيلتك واضغط <strong>ابدأ التحدي الان</strong>.</p><p>٢. تنافس في ٥ أسئلة؛ كل سؤال له ١٠ ثوانٍ.</p><p>٣. الإجابة الصحيحة والأسرع تجمع نقاط أكثر والفائز يُسجّل لقبيلته.</p>`);
+    openModal('طريقة اللعب',`<p>١. اكتب قبيلتك واضغط <strong>ابدأ التحدي الان</strong>.</p><p>٢. تنافس في ٥ أسئلة؛ كل سؤال له ١٠ ثوانٍ.</p><p>٣. ما تنكشف الإجابة الصحيحة إلا بعد ما يجاوب الاثنين أو ينتهي الوقت.</p>`);
   };
 }
 async function find(){
@@ -414,32 +439,79 @@ function join(id){
 const foeId=()=>Object.keys(R.p).find(k=>k!==uid);
 const pts=k=>Object.values(R.p[k].a||{}).reduce((x,y)=>x+y,0);
 const bar=(k,c)=>`<div class="name" style="--c:var(--${c})"><span>${esc(R.p[k].t)}</span><span id="${c}">${pts(k)}</span></div>`;
+function updateTimer(){
+  const m=document.getElementById('m');
+  const tbar=document.getElementById('tbar');
+  if(tbar)tbar.style.width=(timeLeft*10)+'%';
+  if(m){
+    const answered=pickedBtn!==null || (R&&R.p&&R.p[uid]&&R.p[uid].a&&R.p[uid].a[n]!=null);
+    m.textContent=answered?`تم تسجيل إجابتك — ننتظر خصمك (${timeLeft} ث)`:`الوقت المتبقي: ${timeLeft} ثوانٍ`;
+  }
+}
 function ask(){
-  const [q,right,...wrong]=Q[R.qs[n]];done=false;start=Date.now();
-  app.innerHTML=`<div class="scores">${bar(uid,'a')}${bar(foeId(),'b')}</div><div class="panel"><p class="q">${q}</p></div><div class="opts">${mix([right,...wrong]).map(v=>`<button>${v}</button>`).join('')}</div><p id="m" class="center" role="status">عندك 10 ثواني</p>`;
+  clearInterval(tick);clearTimeout(timer);clearTimeout(limit);
+  const [q,right,...wrong]=Q[R.qs[n]];
+  curRight=right;pickedBtn=null;done=false;start=Date.now();timeLeft=10;
+  app.innerHTML=`
+    <div class="scores">${bar(uid,'a')}${bar(foeId(),'b')}</div>
+    <div class="timer-wrap">
+      <div class="timer-bar"><i id="tbar"></i></div>
+      <p id="m" class="center" role="status">الوقت المتبقي: 10 ثوانٍ</p>
+    </div>
+    <div class="panel"><p class="q">${q}</p></div>
+    <div class="opts">${mix([right,...wrong]).map(v=>`<button>${v}</button>`).join('')}</div>
+  `;
   app.querySelectorAll('.opts button').forEach(x=>x.onclick=()=>answer(x,right));
-  timer=setTimeout(()=>answer(null,right),10000);
-  limit=setTimeout(next,15000);check();
+  tick=setInterval(()=>{
+    timeLeft=Math.max(0,timeLeft-1);
+    updateTimer();
+    if(timeLeft<=0)clearInterval(tick);
+  },1000);
+  timer=setTimeout(()=>{
+    if(pickedBtn===null)answer(null,right);
+    next();
+  },10000);
+  limit=setTimeout(next,10500);
+  check();
 }
 function answer(btn,right){
-  if(app.querySelector('.opts button:disabled'))return;clearTimeout(timer);
+  if(app.querySelector('.opts button:disabled'))return;
+  pickedBtn=btn;
   const ok=btn&&btn.textContent===right;
-  app.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.textContent===right)x.classList.add('ok')});
-  if(btn&&!ok)btn.classList.add('no');
-  document.getElementById('m').textContent='ننتظر خصمك…';
+  app.querySelectorAll('.opts button').forEach(x=>{
+    x.disabled=true;
+    if(btn&&x===btn)x.classList.add('picked');
+  });
+  updateTimer();
   ref.child(`p/${uid}/a/${n}`).set(ok?100+Math.max(0,100-Math.floor((Date.now()-start)/100)):0);
+}
+function reveal(){
+  app.querySelectorAll('.opts button').forEach(x=>{
+    x.disabled=true;
+    x.classList.remove('picked');
+    if(x.textContent===curRight)x.classList.add('ok');
+  });
+  if(pickedBtn&&pickedBtn.textContent!==curRight)pickedBtn.classList.add('no');
+  const m=document.getElementById('m');
+  if(m){
+    const ok=pickedBtn&&pickedBtn.textContent===curRight;
+    m.textContent=pickedBtn?(ok?'إجابة صحيحة!':'إجابة خاطئة'):'انتهى الوقت!';
+  }
 }
 function check(){
   if(done||!R.p[uid].a||R.p[uid].a[n]==null)return;
   const f=R.p[foeId()].a;if(f&&f[n]!=null)next();
 }
 function next(){
-  if(done)return;done=true;clearTimeout(timer);clearTimeout(limit);
+  if(done)return;done=true;
+  clearInterval(tick);clearTimeout(timer);clearTimeout(limit);
+  reveal();
   const A=document.getElementById('a'),B=document.getElementById('b');
   if(A){A.textContent=pts(uid);B.textContent=pts(foeId())}
   setTimeout(()=>++n<5?ask():end(),1800);
 }
 function end(){
+  clearInterval(tick);clearTimeout(timer);clearTimeout(limit);
   ref.off();const x=pts(uid),y=pts(foeId());
   if(x>y)db.ref('wins/'+me).set(firebase.database.ServerValue.increment(1));
   say(x>y?'فزت لقبيلتك':x<y?'خسرت الجولة':'تعادل',`<div class="panel center"><p>${esc(me)}: ${x}</p><p>${esc(R.p[foeId()].t)}: ${y}</p><button class="go" id="r">تحدي جديد</button></div><div id="top"></div>`);
