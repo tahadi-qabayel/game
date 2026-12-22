@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تحدي القبايل</title>
 <meta name="claude:search" content="لعبة أسئلة عربية لشخصين على جوال واحد. كل لاعب يكتب قبيلته ويتنافسون في خمسة أسئلة عن قبائل العرب وتاريخها، والأسرع ياخذ نقاط أكثر.">
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#eef2f9;
-  --surface:#ffffff;
-  --ink:#1b2432;
-  --muted:#64748b;
-  --line:#dce3ef;
-  --primary:#2563eb;
-  --primary-dark:#1d4ed8;
-  --soft:#e8eefc;
+  --bg:#f4f1ea;
+  --paper:#fbf9f5;
+  --ink:#1a1917;
+  --muted:#6d665b;
+  --line:#ded8cc;
+  --accent:#6b1d26;
+  --accent-soft:#f3e6e8;
+  --navy:#192841;
   --a:#1f6f5b;
   --b:#9e2a38;
   --ok:#2e8b57;
@@ -30,219 +30,335 @@ body{
   background:var(--bg);
   color:var(--ink);
   font-family:'Tajawal',sans-serif;
+  padding-bottom:74px;
 }
 main{
-  min-height:100vh;
-  max-width:480px;
+  max-width:520px;
   margin:auto;
-  background:var(--surface);
+  padding:14px 14px 28px;
   display:flex;
   flex-direction:column;
-  gap:14px;
-  padding:20px 18px 28px;
-  box-shadow:0 0 0 1px var(--line);
+  gap:12px;
 }
-.head{
-  text-align:center;
-  padding-top:4px;
-}
-h1{
-  font:700 2rem 'Reem Kufi',sans-serif;
-  margin:0;
-  color:var(--ink);
-}
-.sub{
-  margin:4px 0 0;
-  color:var(--muted);
-  font-size:.95rem;
-  font-weight:700;
-}
-h2{
-  margin:0 0 8px;
-  font-size:.95rem;
-  color:var(--muted);
-  font-weight:800;
-}
-#top{
+.topbar{
   display:flex;
-  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:10px 14px;
+}
+.brand{
+  display:flex;
+  align-items:baseline;
   gap:8px;
 }
-.row{
-  position:relative;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:12px 14px;
-  border-radius:12px;
-  background:var(--bg);
-  border:1px solid var(--line);
-  overflow:hidden;
+.brand b{
+  font:700 1.2rem 'Reem Kufi',sans-serif;
+  color:var(--ink);
+}
+.brand span{
+  font-size:.82rem;
+  color:var(--muted);
   font-weight:700;
 }
-.row i{
-  position:absolute;
-  inset:0 0 0 auto;
-  background:rgba(37,99,235,.12);
+.pill-btn{
+  background:var(--ink);
+  color:#fff;
+  border:none;
+  border-radius:10px;
+  padding:7px 12px;
+  font:700 .86rem 'Tajawal',sans-serif;
+  cursor:pointer;
 }
-.row span,.row b{position:relative}
-.row b{color:var(--primary-dark);font-size:.9rem}
-input,button{
-  font:700 1rem 'Tajawal',sans-serif;
-  border-radius:12px;
-  padding:13px 14px;
+.hero-card{
+  background:var(--paper);
   border:1px solid var(--line);
-  outline:none;
-  transition:.15s ease;
+  border-radius:16px;
+  padding:18px 16px;
+  text-align:center;
+}
+.hero-card h1{
+  margin:0;
+  font:700 1.85rem 'Reem Kufi',sans-serif;
+  letter-spacing:-.3px;
+}
+.hero-card p{
+  margin:6px 0 0;
+  color:var(--muted);
+  font-size:.95rem;
+  font-weight:700;
+}
+.tribe-box{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.tribe-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px 12px;
+}
+.tribe-row small{color:var(--muted);font-weight:700;display:block}
+.tribe-row strong{font-size:1rem}
+.tag-btn{
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:6px 10px;
+  font:700 .84rem 'Tajawal',sans-serif;
+  cursor:pointer;
+  white-space:nowrap;
 }
 input{
   width:100%;
   background:#fff;
   color:var(--ink);
-}
-input::placeholder{color:#94a3b8}
-input:focus{
-  border-color:var(--primary);
-  box-shadow:0 0 0 3px rgba(37,99,235,.14);
-}
-button{
-  cursor:pointer;
-  background:var(--soft);
-  color:var(--ink);
-  border-color:transparent;
-}
-button:hover:not(:disabled){filter:brightness(.97)}
-button:disabled{cursor:default;opacity:.92}
-.go{
-  width:100%;
-  background:var(--primary);
-  color:#fff;
-  font-size:1.05rem;
-  font-weight:800;
-  padding:14px;
-}
-.go:hover:not(:disabled){background:var(--primary-dark)}
-.grid4{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-}
-.tile{
-  padding:18px 10px;
-  border-radius:14px;
-  background:var(--soft);
-  color:var(--ink);
-  font-weight:800;
-  font-size:.98rem;
-  text-align:center;
-}
-.panel{
-  background:var(--bg);
   border:1px solid var(--line);
-  border-radius:14px;
-  padding:14px;
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-}
-.scores{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:8px;
-}
-.name{
-  background:var(--c);
-  color:#fff;
-  padding:10px 12px;
   border-radius:12px;
-  display:flex;
-  justify-content:space-between;
-  font:700 1.05rem 'Reem Kufi',sans-serif;
+  padding:13px 14px;
+  font:700 1rem 'Tajawal',sans-serif;
+  outline:none;
 }
-.q{
-  font-weight:800;
-  font-size:1.15rem;
-  text-align:center;
-  margin:4px 0;
-  line-height:1.5;
-}
-.opts{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:8px;
-}
-.opts button{
-  padding:13px 8px;
-  background:var(--bg);
-  border:1px solid var(--line);
-}
-.picked{
-  border:2px solid var(--primary)!important;
-  background:var(--soft)!important;
-  color:var(--ink)!important;
-}
-.ok{background:var(--ok)!important;color:#fff!important;border-color:var(--ok)!important}
-.no{background:var(--no)!important;color:#fff!important;border-color:var(--no)!important}
-.timer-wrap{
-  display:flex;
-  flex-direction:column;
-  gap:6px;
-}
-.timer-bar{
-  height:8px;
+input:focus{border-color:var(--ink)}
+.cta-dark{
   width:100%;
-  background:var(--line);
-  border-radius:999px;
-  overflow:hidden;
+  background:var(--ink);
+  color:#fff;
+  border:none;
+  border-radius:12px;
+  padding:15px 14px;
+  font:800 1.08rem 'Tajawal',sans-serif;
+  cursor:pointer;
 }
-.timer-bar i{
-  display:block;
-  height:100%;
-  width:100%;
-  background:var(--primary);
-  transition:width 1s linear;
-}
-.center{text-align:center}
-p{margin:4px 0}
-.modal-backdrop{
-  position:fixed;
-  inset:0;
-  background:rgba(15,23,42,.45);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:18px;
-  z-index:50;
-}
-.modal{
-  width:100%;
-  max-width:400px;
-  background:#fff;
+.cta-dark:active{transform:scale(.99)}
+.status-card{
+  background:var(--accent);
+  color:#fff;
   border-radius:16px;
-  padding:18px;
-  box-shadow:0 20px 45px rgba(15,23,42,.22);
+  padding:16px;
   display:flex;
   flex-direction:column;
   gap:12px;
 }
+.status-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.status-top h2{
+  margin:0;
+  font:700 1.18rem 'Reem Kufi',sans-serif;
+}
+.status-top span{
+  background:rgba(255,255,255,.16);
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:.82rem;
+  font-weight:700;
+}
+.stats-3{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+.stat-box{
+  background:rgba(255,255,255,.12);
+  border-radius:12px;
+  padding:10px 8px;
+  text-align:center;
+}
+.stat-box small{display:block;opacity:.85;font-size:.78rem}
+.stat-box b{font-size:1.25rem}
+.status-foot{
+  background:rgba(0,0,0,.18);
+  border-radius:10px;
+  padding:9px 12px;
+  font-size:.88rem;
+  font-weight:700;
+}
+.section-card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.section-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.section-head h2{
+  margin:0;
+  font:700 1.05rem 'Reem Kufi',sans-serif;
+}
+.section-head button{
+  background:none;
+  border:none;
+  color:var(--muted);
+  font:700 .86rem 'Tajawal',sans-serif;
+  cursor:pointer;
+  padding:0;
+}
+.lb-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:11px 13px;
+  border-radius:12px;
+  background:#fff;
+  border:1px solid var(--line);
+  font-weight:700;
+}
+.lb-row.top1{
+  background:var(--navy);
+  color:#fff;
+  border-color:var(--navy);
+}
+.lb-row .left{display:flex;align-items:center;gap:10px}
+.lb-row .num{
+  width:24px;height:24px;border-radius:8px;
+  display:grid;place-items:center;
+  background:var(--bg);color:var(--ink);font-size:.85rem;
+}
+.lb-row.top1 .num{background:rgba(255,255,255,.18);color:#fff}
+.grid2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.action-tile{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:15px 12px;
+  text-align:right;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.action-tile b{font-size:.98rem;color:var(--ink)}
+.action-tile small{font-size:.8rem;color:var(--muted);font-weight:700}
+.promo-card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.promo-card .kicker{
+  font-size:.78rem;
+  font-weight:800;
+  color:var(--accent);
+}
+.promo-card h3{
+  margin:0;
+  font:700 1.25rem 'Reem Kufi',sans-serif;
+}
+.promo-card p{
+  margin:0;
+  color:var(--muted);
+  font-size:.9rem;
+  line-height:1.5;
+}
+.btn-outline{
+  width:100%;
+  background:#fff;
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px;
+  font:700 .95rem 'Tajawal',sans-serif;
+  cursor:pointer;
+}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.name{
+  background:var(--c);color:#fff;padding:10px 12px;border-radius:12px;
+  display:flex;justify-content:space-between;font:700 1.05rem 'Reem Kufi',sans-serif;
+}
+.timer-wrap{display:flex;flex-direction:column;gap:6px}
+.timer-bar{height:8px;width:100%;background:var(--line);border-radius:999px;overflow:hidden}
+.timer-bar i{display:block;height:100%;width:100%;background:var(--ink);transition:width 1s linear}
+.q-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:16px;
+  padding:18px 14px;text-align:center;
+}
+.q{margin:0;font-weight:800;font-size:1.15rem;line-height:1.55}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{
+  padding:14px 10px;background:var(--paper);color:var(--ink);
+  border:1px solid var(--line);border-radius:12px;
+  font:700 .98rem 'Tajawal',sans-serif;cursor:pointer;
+}
+.opts button:disabled{cursor:default}
+.picked{border:2px solid var(--ink)!important;background:#fff!important}
+.ok{background:var(--ok)!important;color:#fff!important;border-color:var(--ok)!important}
+.no{background:var(--no)!important;color:#fff!important;border-color:var(--no)!important}
+.center{text-align:center}
+.bottom-nav{
+  position:fixed;
+  inset:auto 0 0 0;
+  background:var(--paper);
+  border-top:1px solid var(--line);
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  padding:8px 6px calc(8px + env(safe-area-inset-bottom,0));
+  z-index:40;
+}
+.bottom-nav button{
+  background:none;border:none;color:var(--muted);
+  font:700 .8rem 'Tajawal',sans-serif;cursor:pointer;
+  padding:6px 4px;border-radius:10px;
+}
+.bottom-nav button.active{color:var(--ink);background:var(--bg);font-weight:800}
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.45);
+  display:flex;align-items:center;justify-content:center;padding:18px;z-index:60;
+}
+.modal{
+  width:100%;max-width:420px;background:var(--paper);border:1px solid var(--line);
+  border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;
+  max-height:80vh;overflow:auto;
+}
 .modal h3{margin:0;font-family:'Reem Kufi',sans-serif}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{padding:7px 11px;font-size:.88rem;border-radius:999px;background:var(--soft)}
+.chip{padding:6px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:.86rem;font-weight:700}
 </style>
 </head>
 <body>
 <main id="app"></main>
+<nav class="bottom-nav" aria-label="التنقل">
+  <button id="navPlay" class="active">التحدي</button>
+  <button id="navBoard">الترتيب</button>
+  <button id="navTopics">المجالات</button>
+  <button id="navHow">الطريقة</button>
+</nav>
 <div id="modalRoot"></div>
 <datalist id="t"></datalist>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-// الصق إعدادات مشروعك من Firebase هنا
 const CONFIG={apiKey:"AIzaSyBYe_35PoA-rOuwrEUMWrDlwHP20xYoQWs",authDomain:"tribes-game-e3d9e.firebaseapp.com",databaseURL:"https://tribes-game-e3d9e-default-rtdb.firebaseio.com",projectId:"tribes-game-e3d9e",appId:"1:814254740764:web:22be3dd799c0ae281096d9"};
 const T='عتيبة,حرب,مطير,قحطان,شمر,عنزة,الدواسر,بني تميم,غامد,زهران,شهران,يام,العجمان,سبيع,السهول,جهينة,بلي,الحويطات,هذيل,ثقيف,بني خالد,بني مالك,بلحارث,قريش'.split(',');
 document.getElementById('t').innerHTML=T.map(x=>`<option value="${x}">`).join('');
-// [السؤال، الصحيح، ثلاث خاطئة]
 const Q=[
 ['عنترة بن شداد من قبيلة؟','عبس','تغلب','طيّ','ثقيف'],
 ['حاتم المضروب فيه المثل بالكرم من؟','طيّ','عبس','هذيل','مزينة'],
@@ -351,79 +467,162 @@ const modalRoot=document.getElementById('modalRoot');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 let db,uid,me,room,ref,R,n,tick,timer,limit,done,start,timeLeft,pickedBtn,curRight;
-let W={};
+let W={},myWins=0,myMatches=0;
+function setNav(id){
+  document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));
+  const el=document.getElementById(id);if(el)el.classList.add('active');
+}
 function closeModal(){modalRoot.innerHTML='';}
 function openModal(title,body){
-  modalRoot.innerHTML=`<div class="modal-backdrop" id="mb"><div class="modal"><h3>${title}</h3><div>${body}</div><button id="mc">إغلاق</button></div></div>`;
+  modalRoot.innerHTML=`<div class="modal-backdrop" id="mb"><div class="modal"><h3>${title}</h3><div>${body}</div><button class="btn-outline" id="mc">إغلاق</button></div></div>`;
   document.getElementById('mc').onclick=closeModal;
   document.getElementById('mb').onclick=e=>{if(e.target.id==='mb')closeModal()};
 }
-function board(){
-  const el=document.getElementById('top');if(!el)return;
-  const r=Object.entries(W).sort((x,y)=>y[1]-x[1]).slice(0,3);
-  const max=Number(r[0]?.[1])||1;
-  const demo=[['قبيلة (أ)',24],['قبيلة (ب)',19],['قبيلة (ج)',11]];
-  const list=r.length?r:demo;
-  const label=r.length?'المتصدرين':'المتصدرين (مثال)';
-  const num=(i)=>['١.','٢.','٣.'][i]||(i+1)+'.';
-  el.innerHTML=`<h2>${label}</h2>`+list.map(([k,w],i)=>`<div class="row"><i style="width:${(Number(w)||0)/max*100}%"></i><span>${num(i)} ${esc(k)}</span><b>${Number(w)||0} فوز</b></div>`).join('');
+function boardRows(limitCount=5){
+  const r=Object.entries(W).sort((x,y)=>y[1]-x[1]).slice(0,limitCount);
+  if(!r.length)return '<div class="lb-row"><span>ما فيه فوز مسجل للحين — كن الأول</span><b>0</b></div>';
+  return r.map(([k,w],i)=>`<div class="lb-row ${i===0?'top1':''}"><div class="left"><span class="num">${i+1}</span><span>${esc(k)}</span></div><b>${Number(w)||0} فوز</b></div>`).join('');
 }
-function say(h,sub,x=''){
-  app.innerHTML=`<div class="head"><h1>${h}</h1><p class="sub">${sub}</p></div>${x}`;
+function renderBoard(){
+  const el=document.getElementById('lbList');
+  if(el)el.innerHTML=boardRows(5);
 }
+function getTribe(){
+  const inp=document.getElementById('a');
+  const v=((inp?inp.value:me)||'').trim().replace(/[.#$\[\]\/]/g,'');
+  if(!v){if(inp)inp.focus();return null;}
+  me=v;return v;
+}
+function home(view='play'){
+  clearInterval(tick);clearTimeout(timer);clearTimeout(limit);
+  if(view==='board'){
+    setNav('navBoard');
+    app.innerHTML=`
+      <div class="topbar"><div class="brand"><b>تحدي القبايل</b><span>الترتيب</span></div><button class="pill-btn" id="backHome">الرئيسية</button></div>
+      <div class="section-card"><div class="section-head"><h2>ترتيب القبايل</h2></div><div id="lbList">${boardRows(15)}</div></div>
+    `;
+    document.getElementById('backHome').onclick=()=>home('play');
+    return;
+  }
+  if(view==='topics'){
+    setNav('navTopics');
+    app.innerHTML=`
+      <div class="topbar"><div class="brand"><b>تحدي القبايل</b><span>المجالات</span></div><button class="pill-btn" id="backHome">الرئيسية</button></div>
+      <div class="promo-card"><div class="kicker">بنك الأسئلة</div><h3>${Q.length} سؤال جاهز</h3><p>يشمل الشعراء، الأيام، الصحابة، والأنساب. كل تحدي يختار ٥ أسئلة عشوائية.</p><div class="chips">${T.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div></div>
+    `;
+    document.getElementById('backHome').onclick=()=>home('play');
+    return;
+  }
+  if(view==='how'){
+    setNav('navHow');
+    app.innerHTML=`
+      <div class="topbar"><div class="brand"><b>تحدي القبايل</b><span>طريقة اللعب</span></div><button class="pill-btn" id="backHome">الرئيسية</button></div>
+      <div class="promo-card"><h3>كيف يلعبون؟</h3><p>١. اكتب قبيلتك واضغط <strong>ابدأ التحدي الآن</strong>.</p><p>٢. تنافس في ٥ أسئلة؛ العداد ينزل من ١٠ إلى ٠.</p><p>٣. الإجابة الصحيحة ما تنكشف إلا بعد إجابة الطرفين أو انتهاء الوقت.</p><button class="cta-dark" id="goNow">ابدأ التحدي الآن</button></div>
+    `;
+    document.getElementById('backHome').onclick=()=>home('play');
+    document.getElementById('goNow').onclick=()=>{if(getTribe())find();else home('play');};
+    return;
+  }
+  setNav('navPlay');
+  const myTribeWins=me?(W[me]||0):0;
+  app.innerHTML=`
+    <div class="topbar">
+      <div class="brand"><b>تحدي القبايل</b><span>مباشر</span></div>
+      <button class="pill-btn" id="topBoardBtn">الترتيب</button>
+    </div>
+    <div class="hero-card">
+      <h1>أي قبيلة أسرع؟</h1>
+      <p>اكتب قبيلتك ونافس خصمك في ٥ أسئلة — بدون إعلانات</p>
+    </div>
+    <div class="tribe-box">
+      <div class="tribe-row">
+        <div><small>قبيلتك الحالية</small><strong>${me?esc(me):'لم تُحدّد بعد'}</strong></div>
+        <button class="tag-btn" id="focusTribe">تعديل</button>
+      </div>
+      <input id="a" list="t" maxlength="20" placeholder="اكتب قبيلتك" value="${esc(me||'')}">
+      <button class="cta-dark" id="s">ابدأ التحدي الآن</button>
+    </div>
+    <div class="status-card">
+      <div class="status-top">
+        <h2>${me?esc(me):'ميدان القبايل'}</h2>
+        <span>${myTribeWins} فوز للقبيلة</span>
+      </div>
+      <div class="stats-3">
+        <div class="stat-box"><small>انتصاراتك</small><b>${myWins}</b></div>
+        <div class="stat-box"><small>مواجهاتك</small><b>${myMatches}</b></div>
+        <div class="stat-box"><small>الأسئلة</small><b>${Q.length}</b></div>
+      </div>
+      <div class="status-foot">السرعة في الإجابة الصحيحة تزيد نقاطك، والنتيجة تُكشف بعد انتهاء الطرفين أو الوقت.</div>
+    </div>
+    <div class="section-card">
+      <div class="section-head"><h2>أقوى القبايل الحين</h2><button id="allBoard">الترتيب كامل &lsaquo;</button></div>
+      <div id="lbList">${boardRows(5)}</div>
+    </div>
+    <div class="grid2">
+      <button class="action-tile" id="mFriend"><b>تحدّ صاحبك</b><small>ادخلوا بنفس اللحظة</small></button>
+      <button class="action-tile" id="mDaily"><b>تحدي اليوم</b><small>٥ أسئلة عشوائية</small></button>
+      <button class="action-tile" id="mTopics"><b>المجالات</b><small>${T.length} قبيلة وموضوع</small></button>
+      <button class="action-tile" id="mHow"><b>طريقة اللعب</b><small>قواعد النقاط والوقت</small></button>
+    </div>
+    <div class="promo-card">
+      <div class="kicker">وضع التحدي</div>
+      <h3>جولات سريعة على نفس الرابط</h3>
+      <p>كل جولة ٥ أسئلة، والعداد ينزل من ١٠ إلى ٠، والإجابة الصحيحة تبقى مخفية حتى يجاوب الطرفان.</p>
+      <button class="btn-outline" id="mShare">مشاركة التحدي</button>
+    </div>
+  `;
+  renderBoard();
+  document.getElementById('topBoardBtn').onclick=()=>home('board');
+  document.getElementById('allBoard').onclick=()=>home('board');
+  document.getElementById('focusTribe').onclick=()=>document.getElementById('a').focus();
+  document.getElementById('s').onclick=()=>{if(getTribe())find();};
+  document.getElementById('mFriend').onclick=()=>{
+    if(!getTribe())return;
+    openModal('تحدّ صاحبك',`<p>قبيلتك: <strong>${esc(me)}</strong></p><p>أدخلوا على نفس الرابط واضغطوا <strong>ابدأ التحدي الآن</strong> في نفس الوقت.</p><button class="cta-dark" id="goF">ابدأ البحث</button>`);
+    document.getElementById('goF').onclick=()=>{closeModal();find();};
+  };
+  document.getElementById('mDaily').onclick=()=>{
+    if(!getTribe())return;
+    openModal('تحدي اليوم',`<p>٥ أسئلة عشوائية من أصل ${Q.length} سؤال.</p><button class="cta-dark" id="goD">ابدأ الآن</button>`);
+    document.getElementById('goD').onclick=()=>{closeModal();find();};
+  };
+  document.getElementById('mTopics').onclick=()=>home('topics');
+  document.getElementById('mHow').onclick=()=>home('how');
+  document.getElementById('mShare').onclick=()=>{
+    const u='https://tahadi-qabayel.github.io/game/';
+    if(navigator.clipboard)navigator.clipboard.writeText(u).catch(()=>{});
+    openModal('رابط التحدي',`<p>انسخ الرابط وأرسله لخصمك:</p><p><strong>${u}</strong></p>`);
+  };
+}
+document.getElementById('navPlay').onclick=()=>home('play');
+document.getElementById('navBoard').onclick=()=>home('board');
+document.getElementById('navTopics').onclick=()=>home('topics');
+document.getElementById('navHow').onclick=()=>home('how');
+
 async function boot(){
-  if(CONFIG.apiKey==='PUT_HERE')return say('ميدان القبايل','مين يتصدر اليوم?','<div class="panel center"><p>حط إعدادات Firebase داخل الملف.</p></div>');
+  if(CONFIG.apiKey==='PUT_HERE'){home('play');return;}
   try{
     firebase.initializeApp(CONFIG);
     db=firebase.database();
     uid=(await firebase.auth().signInAnonymously()).user.uid;
-    db.ref('wins').on('value',v=>{W=v.val()||{};board()});
-    home();
+    db.ref('wins').on('value',v=>{W=v.val()||{};renderBoard();});
+    home('play');
   }catch(e){
-    say('ميدان القبايل','مين يتصدر اليوم?','<div class="panel center"><p>تأكد من الإعدادات وتفعيل الدخول المجهول.</p></div>');
+    home('play');
   }
 }
-function home(){
-  clearInterval(tick);clearTimeout(timer);clearTimeout(limit);
-  say('ميدان القبايل','مين يتصدر اليوم?',`
-    <div id="top"></div>
-    <input id="a" list="t" maxlength="20" placeholder="اكتب قبيلتك" value="${esc(me||'')}">
-    <button class="go" id="s">ابدأ التحدي الان</button>
-    <div class="grid4">
-      <button class="tile" id="mFriend">تحدّ صاحبك</button>
-      <button class="tile" id="mDaily">تحدي اليوم</button>
-      <button class="tile" id="mTopics">المجالات</button>
-      <button class="tile" id="mHow">طريقة اللعب</button>
-    </div>
-  `);
-  board();
-  const getTribe=()=>{
-    const v=(document.getElementById('a').value||'').trim().replace(/[.#$\[\]\/]/g,'');
-    if(!v){document.getElementById('a').focus();return null;}
-    me=v;return v;
-  };
-  document.getElementById('s').onclick=()=>{if(getTribe())find()};
-  document.getElementById('mFriend').onclick=()=>{
-    if(!getTribe())return;
-    openModal('تحدّ صاحبك',`<p>قبيلتك: <strong>${esc(me)}</strong></p><p>أدخل على نفس الرابط أنتم الاثنين واضغطوا <strong>ابدأ التحدي الان</strong> في نفس اللحظة.</p><button class="go" id="goFriend">ابدأ البحث الآن</button>`);
-    document.getElementById('goFriend').onclick=()=>{closeModal();find()};
-  };
-  document.getElementById('mDaily').onclick=()=>{
-    if(!getTribe())return;
-    openModal('تحدي اليوم',`<p>٥ أسئلة عشوائية عن القبائل والأنساب والتاريخ.</p><button class="go" id="goDaily">ابدأ تحدي اليوم</button>`);
-    document.getElementById('goDaily').onclick=()=>{closeModal();find()};
-  };
-  document.getElementById('mTopics').onclick=()=>{
-    openModal('المجالات',`<div class="chips">${T.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div><p class="sub">يشمل الشعراء، الأيام، الصحابة، والأنساب (١٠٢ سؤال).</p>`);
-  };
-  document.getElementById('mHow').onclick=()=>{
-    openModal('طريقة اللعب',`<p>١. اكتب قبيلتك واضغط <strong>ابدأ التحدي الان</strong>.</p><p>٢. تنافس في ٥ أسئلة؛ كل سؤال له ١٠ ثوانٍ.</p><p>٣. ما تنكشف الإجابة الصحيحة إلا بعد ما يجاوب الاثنين أو ينتهي الوقت.</p>`);
-  };
-}
 async function find(){
-  say('ميدان القبايل','ندور لك خصم…',`<div class="panel center"><p>قبيلتك: <strong>${esc(me)}</strong></p><button id="c">إلغاء</button></div>`);
+  if(!db){openModal('تنبيه','تعذر الاتصال بقاعدة البيانات حالياً.');return;}
+  app.innerHTML=`
+    <div class="topbar"><div class="brand"><b>تحدي القبايل</b><span>البحث عن خصم</span></div></div>
+    <div class="status-card">
+      <div class="status-top"><h2>ندور لك خصم…</h2><span>${esc(me)}</span></div>
+      <div class="status-foot">خل خصمك يضغط ابدأ التحدي الآن على نفس الرابط.</div>
+      <button class="btn-outline" id="c">إلغاء البحث</button>
+    </div>
+  `;
   const mine=db.ref('rooms').push().key,w=db.ref('waiting');let foe;
-  document.getElementById('c').onclick=()=>{w.child(uid).remove();db.ref('rooms/'+mine).off();home()};
+  document.getElementById('c').onclick=()=>{w.child(uid).remove();db.ref('rooms/'+mine).off();home('play');};
   w.child(uid).onDisconnect().remove();
   await w.transaction(q=>{q=q||{};foe=null;delete q[uid];
     const k=Object.keys(q).find(k=>q[k].t!==me&&Date.now()-q[k].at<120000);
@@ -434,7 +633,7 @@ async function find(){
 function join(id){
   room=id;ref=db.ref('rooms/'+id);n=-1;
   ref.on('value',v=>{R=v.val();if(!R||!R.p||!R.p[uid])return;
-    if(n<0){db.ref('waiting/'+uid).onDisconnect().cancel();n=0;ask()}else check()});
+    if(n<0){db.ref('waiting/'+uid).onDisconnect().cancel();n=0;myMatches++;ask()}else check()});
 }
 const foeId=()=>Object.keys(R.p).find(k=>k!==uid);
 const pts=k=>Object.values(R.p[k].a||{}).reduce((x,y)=>x+y,0);
@@ -458,7 +657,7 @@ function ask(){
       <div class="timer-bar"><i id="tbar"></i></div>
       <p id="m" class="center" role="status">الوقت المتبقي: 10 ثوانٍ</p>
     </div>
-    <div class="panel"><p class="q">${q}</p></div>
+    <div class="q-card"><p class="q">${q}</p></div>
     <div class="opts">${mix([right,...wrong]).map(v=>`<button>${v}</button>`).join('')}</div>
   `;
   app.querySelectorAll('.opts button').forEach(x=>x.onclick=()=>answer(x,right));
@@ -513,10 +712,16 @@ function next(){
 function end(){
   clearInterval(tick);clearTimeout(timer);clearTimeout(limit);
   ref.off();const x=pts(uid),y=pts(foeId());
-  if(x>y)db.ref('wins/'+me).set(firebase.database.ServerValue.increment(1));
-  say(x>y?'فزت لقبيلتك':x<y?'خسرت الجولة':'تعادل',`<div class="panel center"><p>${esc(me)}: ${x}</p><p>${esc(R.p[foeId()].t)}: ${y}</p><button class="go" id="r">تحدي جديد</button></div><div id="top"></div>`);
-  board();
-  document.getElementById('r').onclick=home;
+  if(x>y){
+    myWins++;
+    db.ref('wins/'+me).set(firebase.database.ServerValue.increment(1));
+  }
+  app.innerHTML=`
+    <div class="hero-card"><h1>${x>y?'فزت لقبيلتك':x<y?'خسرت الجولة':'تعادل'}</h1><p>${esc(me)}: ${x} — ${esc(R.p[foeId()].t)}: ${y}</p></div>
+    <button class="cta-dark" id="r">تحدي جديد</button>
+    <div class="section-card"><div class="section-head"><h2>ترتيب القبايل</h2></div><div id="lbList">${boardRows(5)}</div></div>
+  `;
+  document.getElementById('r').onclick=()=>home('play');
 }
 boot();
 </script>
