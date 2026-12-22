@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تحدي القبايل</title>
+<meta name="claude:search" content="لعبة أسئلة عربية لشخصين على جوال واحد. كل لاعب يكتب قبيلته ويتنافسون في خمسة أسئلة عن قبائل العرب وتاريخها، والأسرع ياخذ نقاط أكثر.">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+button:disabled{cursor:default}p{margin:4px 0}
+:root{--bg:#f4efe6;--ink:#241c18;--card:#fff;--a:#8c1c2b;--b:#1d5c4d;--ok:#2e8b57;--no:#c0392b;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1b1614;--ink:#f1e9dd;--card:#2a221e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1b1614;--ink:#f1e9dd;--card:#2a221e;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Tajawal,sans-serif}
+main{height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;gap:10px;padding:12px}
+h1{font:600 2.4rem 'Reem Kufi',sans-serif;margin:12px 0 0}
+.sadu{height:14px;flex:none;background:repeating-linear-gradient(45deg,var(--a) 0 8px,var(--ink) 8px 12px,var(--b) 12px 20px,var(--bg) 20px 24px)}
+input,button{font:700 1rem Tajawal,sans-serif;border-radius:8px;padding:12px;border:2px solid transparent;background:var(--card);color:var(--ink)}
+button{cursor:pointer}.go{background:var(--ink);color:var(--bg)}
+.half{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:auto}
+.top{transform:rotate(180deg)}
+.name{background:var(--c);color:#fff;padding:6px 10px;border-radius:8px;display:flex;justify-content:space-between;font:600 1.1rem 'Reem Kufi',sans-serif}
+.q{font-weight:700;text-align:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opts button{padding:10px 4px}.ok{background:var(--ok);color:#fff}.no{background:var(--no);color:#fff}
+.sel{border-color:var(--c)}
+</style>
+</head>
+<body><main id="app"></main><datalist id="t"></datalist>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// الصق إعدادات مشروعك من Firebase هنا
+const CONFIG={apiKey:"AIzaSyBYe_35PoA-rOuwrEUMWrDlwHP20xYoQWs",authDomain:"tribes-game-e3d9e.firebaseapp.com",databaseURL:"https://tribes-game-e3d9e-default-rtdb.firebaseio.com",projectId:"tribes-game-e3d9e",appId:"1:814254740764:web:22be3dd799c0ae281096d9"};
+const T='عتيبة,حرب,مطير,قحطان,شمر,عنزة,الدواسر,بني تميم,غامد,زهران,شهران,يام,العجمان,سبيع,السهول,جهينة,بلي,الحويطات,هذيل,ثقيف,بني خالد,بني مالك,بلحارث,قريش'.split(',');
+document.getElementById('t').innerHTML=T.map(x=>`<option value="${x}">`).join('');
+// [السؤال، الصحيح، ثلاث خاطئة]
+const Q=[
+['عنترة بن شداد من قبيلة؟','عبس','تغلب','طيّ','ثقيف'],
+['حاتم المضروب فيه المثل بالكرم من؟','طيّ','عبس','هذيل','مزينة'],
+['الصحابي أبو هريرة من قبيلة؟','دوس','تميم','سليم','ثقيف'],
+['قبيلة النبي ﷺ؟','قريش','هوازن','ثقيف','خزاعة'],
+['زهير بن أبي سلمى من؟','مزينة','تغلب','طيّ','عبس'],
+['الشاعر لبيد بن ربيعة من؟','بني عامر','بني أسد','الأزد','قريش'],
+['عمرو بن كلثوم صاحب المعلقة من؟','تغلب','بكر','تميم','عبس'],
+['الأنصار هم؟','الأوس والخزرج','عبس وذبيان','بكر وتغلب','طيّ ومذحج'],
+['ديار ثقيف التاريخية؟','الطائف','تبوك','نجران','حائل'],
+['قبيلة اشتهرت بكثرة شعرائها ولها ديوان باسمها؟','هذيل','خزاعة','جرهم','طسم'],
+['الخنساء من قبيلة؟','بني سليم','بني أسد','ثقيف','طيّ'],
+['حرب داحس والغبراء كانت بين؟','عبس وذبيان','بكر وتغلب','الأوس والخزرج','قريش وهوازن'],
+['حرب البسوس كانت بين؟','بكر وتغلب','عبس وذبيان','الأوس والخزرج','طيّ وأسد'],
+['جبلا أجا وسلمى اشتهرت بها ديار؟','طيّ','هذيل','ثقيف','الأوس'],
+['النابغة الذبياني ينتمي إلى؟','غطفان','تغلب','قريش','الأزد'],
+['طرفة بن العبد من؟','بكر بن وائل','طيّ','هوازن','مزينة']];
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+let db,uid,me,room,ref,R,n,timer,limit,done,start;
+const say=(h,x='')=>app.innerHTML=`<h1>${h}</h1><div class="sadu"></div>${x}`;
+async function boot(){
+ if(CONFIG.apiKey==='PUT_HERE')return say('باقي خطوة','<p>حط إعدادات Firebase داخل الملف.</p>');
+ try{firebase.initializeApp(CONFIG);db=firebase.database();uid=(await firebase.auth().signInAnonymously()).user.uid;home()}
+ catch(e){say('ما قدرنا نتصل','<p>تأكد من الإعدادات وتفعيل الدخول المجهول.</p>')}}
+function home(){
+ say('تحدي القبايل','<input id="a" list="t" maxlength="20" placeholder="اكتب قبيلتك"><button class="go" id="s">ادخل التحدي</button><div id="top"></div>');
+ db.ref('wins').once('value').then(v=>{const el=document.getElementById('top');if(el)el.innerHTML='<p><b>ترتيب القبايل</b></p>'+Object.entries(v.val()||{}).sort((x,y)=>y[1]-x[1]).slice(0,10).map(([k,w])=>`<div>${esc(k)}: ${w}</div>`).join('')});
+ s.onclick=()=>{me=a.value.trim().replace(/[.#$\[\]\/]/g,'');if(me)find()}}
+async function find(){
+ say('ندور لك خصم…',`<p>قبيلتك: ${esc(me)}</p><button id="c">إلغاء</button>`);
+ const mine=db.ref('rooms').push().key,w=db.ref('waiting');let foe;
+ c.onclick=()=>{w.child(uid).remove();db.ref('rooms/'+mine).off();home()};
+ w.child(uid).onDisconnect().remove();
+ await w.transaction(q=>{q=q||{};foe=null;delete q[uid];
+  const k=Object.keys(q).find(k=>q[k].t!==me&&Date.now()-q[k].at<120000);
+  if(k){foe={id:k,...q[k]};delete q[k]}else q[uid]={t:me,room:mine,at:Date.now()};return q},undefined,false);
+ if(foe){await db.ref('rooms/'+foe.room).set({qs:mix(Q.map((_,i)=>i)).slice(0,5),p:{[uid]:{t:me},[foe.id]:{t:foe.t}}});join(foe.room)}
+ else join(mine)}
+function join(id){
+ room=id;ref=db.ref('rooms/'+id);n=-1;
+ ref.on('value',v=>{R=v.val();if(!R||!R.p||!R.p[uid])return;
+  if(n<0){db.ref('waiting/'+uid).onDisconnect().cancel();n=0;ask()}else check()})}
+const foeId=()=>Object.keys(R.p).find(k=>k!==uid);
+const pts=k=>Object.values(R.p[k].a||{}).reduce((x,y)=>x+y,0);
+const bar=(k,c)=>`<div class="name" style="--c:var(--${c})"><span>${esc(R.p[k].t)}</span><span id="${c}">${pts(k)}</span></div>`;
+function ask(){
+ const [q,right,...wrong]=Q[R.qs[n]];done=false;start=Date.now();
+ app.innerHTML=bar(uid,'a')+bar(foeId(),'b')+`<div class="sadu"></div><p class="q">${q}</p><div class="opts">${mix([right,...wrong]).map(v=>`<button>${v}</button>`).join('')}</div><p id="m" role="status">عندك 10 ثواني</p>`;
+ app.querySelectorAll('.opts button').forEach(x=>x.onclick=()=>answer(x,right));
+ timer=setTimeout(()=>answer(null,right),10000);
+ limit=setTimeout(next,15000);check()}
+function answer(btn,right){
+ if(app.querySelector('.opts button:disabled'))return;clearTimeout(timer);
+ const ok=btn&&btn.textContent===right;
+ app.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.textContent===right)x.classList.add('ok')});
+ if(btn&&!ok)btn.classList.add('no');
+ m.textContent='ننتظر خصمك…';
+ ref.child(`p/${uid}/a/${n}`).set(ok?100+Math.max(0,100-Math.floor((Date.now()-start)/100)):0)}
+function check(){
+ if(done||!R.p[uid].a||R.p[uid].a[n]==null)return;
+ const f=R.p[foeId()].a;if(f&&f[n]!=null)next()}
+function next(){
+ if(done)return;done=true;clearTimeout(timer);clearTimeout(limit);
+ const A=document.getElementById('a'),B=document.getElementById('b');
+ if(A){A.textContent=pts(uid);B.textContent=pts(foeId())}
+ setTimeout(()=>++n<5?ask():end(),1800)}
+function end(){
+ ref.off();const x=pts(uid),y=pts(foeId());
+ if(x>y)db.ref('wins/'+me).set(firebase.database.ServerValue.increment(1));
+ say(x>y?'فزت لقبيلتك':x<y?'خسرت الجولة':'تعادل',`<p>${esc(me)}: ${x}</p><p>${esc(R.p[foeId()].t)}: ${y}</p><button class="go" id="r">تحدي جديد</button>`);
+ r.onclick=home}
+boot();
+</script></body></html>
