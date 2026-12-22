@@ -7,6 +7,7 @@
 <meta name="claude:search" content="لعبة أسئلة عربية لشخصين على جوال واحد. كل لاعب يكتب قبيلته ويتنافسون في خمسة أسئلة عن قبائل العرب وتاريخها، والأسرع ياخذ نقاط أكثر.">
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
 <style>
+main{overflow:auto}h2{margin:10px 0 0;font-size:1.2rem}#top{display:flex;flex-direction:column;gap:6px}.row{position:relative;display:flex;justify-content:space-between;padding:10px;border-radius:8px;background:var(--card);overflow:hidden;flex:none}.row i{position:absolute;inset:0 0 0 auto;background:var(--b);opacity:.25}.row span,.row b{position:relative}
 button:disabled{cursor:default}p{margin:4px 0}
 :root{--bg:#f4efe6;--ink:#241c18;--card:#fff;--a:#8c1c2b;--b:#1d5c4d;--ok:#2e8b57;--no:#c0392b;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1b1614;--ink:#f1e9dd;--card:#2a221e;color-scheme:dark}}
@@ -59,13 +60,18 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 let db,uid,me,room,ref,R,n,timer,limit,done,start;
 const say=(h,x='')=>app.innerHTML=`<h1>${h}</h1><div class="sadu"></div>${x}`;
+let W={};
+function board(){
+ const el=document.getElementById('top');if(!el)return;
+ const r=Object.entries(W).sort((x,y)=>y[1]-x[1]).slice(0,10),max=Number(r[0]?.[1])||1;
+ el.innerHTML='<h2>🏆 ترتيب القبايل</h2>'+(r.length?r.map(([k,w],i)=>`<div class="row"><i style="width:${(Number(w)||0)/max*100}%"></i><span>${['🥇','🥈','🥉'][i]||i+1} ${esc(k)}</span><b>${Number(w)||0} فوز</b></div>`).join(''):'<p>ما فيه فايز للحين، خل قبيلتك الأولى!</p>')}
 async function boot(){
  if(CONFIG.apiKey==='PUT_HERE')return say('باقي خطوة','<p>حط إعدادات Firebase داخل الملف.</p>');
- try{firebase.initializeApp(CONFIG);db=firebase.database();uid=(await firebase.auth().signInAnonymously()).user.uid;home()}
+ try{firebase.initializeApp(CONFIG);db=firebase.database();uid=(await firebase.auth().signInAnonymously()).user.uid;db.ref('wins').on('value',v=>{W=v.val()||{};board()});home()}
  catch(e){say('ما قدرنا نتصل','<p>تأكد من الإعدادات وتفعيل الدخول المجهول.</p>')}}
 function home(){
  say('تحدي القبايل','<input id="a" list="t" maxlength="20" placeholder="اكتب قبيلتك"><button class="go" id="s">ادخل التحدي</button><div id="top"></div>');
- db.ref('wins').once('value').then(v=>{const el=document.getElementById('top');if(el)el.innerHTML='<p><b>ترتيب القبايل</b></p>'+Object.entries(v.val()||{}).sort((x,y)=>y[1]-x[1]).slice(0,10).map(([k,w])=>`<div>${esc(k)}: ${w}</div>`).join('')});
+ board();
  s.onclick=()=>{me=a.value.trim().replace(/[.#$\[\]\/]/g,'');if(me)find()}}
 async function find(){
  say('ندور لك خصم…',`<p>قبيلتك: ${esc(me)}</p><button id="c">إلغاء</button>`);
@@ -108,7 +114,7 @@ function next(){
 function end(){
  ref.off();const x=pts(uid),y=pts(foeId());
  if(x>y)db.ref('wins/'+me).set(firebase.database.ServerValue.increment(1));
- say(x>y?'فزت لقبيلتك':x<y?'خسرت الجولة':'تعادل',`<p>${esc(me)}: ${x}</p><p>${esc(R.p[foeId()].t)}: ${y}</p><button class="go" id="r">تحدي جديد</button>`);
+ say(x>y?'فزت لقبيلتك':x<y?'خسرت الجولة':'تعادل',`<p>${esc(me)}: ${x}</p><p>${esc(R.p[foeId()].t)}: ${y}</p><button class="go" id="r">تحدي جديد</button><div id="top"></div>`);board();
  r.onclick=home}
 boot();
 </script></body></html>
