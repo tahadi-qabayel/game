@@ -170,17 +170,17 @@ input:focus{border-color:var(--ink)}
 }
 .stats-3{
   display:grid;
-  grid-template-columns:repeat(3,1fr);
+  grid-template-columns:repeat(4,1fr);
   gap:8px;
 }
 .stat-box{
   background:rgba(255,255,255,.12);
   border-radius:12px;
-  padding:10px 8px;
+  padding:10px 6px;
   text-align:center;
 }
-.stat-box small{display:block;opacity:.85;font-size:.78rem}
-.stat-box b{font-size:1.25rem}
+.stat-box small{display:block;opacity:.85;font-size:.74rem}
+.stat-box b{font-size:1.1rem}
 .status-foot{
   background:rgba(0,0,0,.18);
   border-radius:10px;
@@ -340,6 +340,98 @@ input:focus{border-color:var(--ink)}
 .modal h3{margin:0;font-family:'Reem Kufi',sans-serif}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{padding:6px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:.86rem;font-weight:700}
+
+/* شاشة نهاية الجولة الجديدة (نفس ستايل البطاقة الداكنة) */
+.end-card{
+  background:linear-gradient(180deg,#152038,#0c1322);
+  color:#f5f7fb;
+  border:1px solid #28385c;
+  border-radius:18px;
+  padding:20px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  text-align:center;
+}
+.end-title{
+  margin:0;
+  font:700 1.55rem 'Reem Kufi',sans-serif;
+  color:#ffd166;
+}
+.end-title.loss{color:#ff6b6b}
+.end-title.draw{color:#94a3b8}
+.streak-pill{
+  align-self:center;
+  background:rgba(255,165,0,.14);
+  border:1px solid rgba(255,165,0,.35);
+  color:#ffbe55;
+  padding:6px 14px;
+  border-radius:999px;
+  font-weight:800;
+  font-size:.9rem;
+}
+.vs-box{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:8px;
+  margin-top:4px;
+}
+.vs-team{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:14px;
+  padding:12px 8px;
+}
+.vs-team small{display:block;color:#b8c3d9;font-weight:700}
+.vs-team b{display:block;font-size:1.6rem;margin-top:4px;color:#fff}
+.end-meta{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.end-meta div{
+  background:rgba(255,255,255,.06);
+  border-radius:12px;
+  padding:10px;
+  font-weight:700;
+  font-size:.9rem;
+}
+.gap-banner{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;
+  padding:10px 12px;
+  font-weight:700;
+  font-size:.92rem;
+}
+.end-actions{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-top:4px;
+}
+.btn-gold{
+  background:#f28c28;
+  color:#111;
+  border:none;
+  border-radius:12px;
+  padding:14px;
+  font:800 1rem 'Tajawal',sans-serif;
+  cursor:pointer;
+}
+.btn-dark{
+  background:#1d2b4a;
+  color:#fff;
+  border:1px solid #354b7a;
+  border-radius:12px;
+  padding:12px;
+  font:700 .95rem 'Tajawal',sans-serif;
+  cursor:pointer;
+  text-align:center;
+  text-decoration:none;
+  display:block;
+}
 </style>
 </head>
 <body>
@@ -866,6 +958,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 let db,uid,me,room,ref,R,n,tick,timer,limit,done,start,timeLeft,pickedBtn,curRight;
 let W={},myWins=0,myMatches=0;
+let myStreak=Number(localStorage.getItem('tq_streak')||0);
+let myRating=Number(localStorage.getItem('tq_rating')||2000);
 function setNav(id){
   document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));
   const el=document.getElementById(id);if(el)el.classList.add('active');
@@ -946,11 +1040,12 @@ function home(view='play'){
         <span>${myTribeWins} فوز للقبيلة</span>
       </div>
       <div class="stats-3">
+        <div class="stat-box"><small>تقييمك</small><b>${myRating}</b></div>
+        <div class="stat-box"><small>الستريك</small><b>${myStreak}</b></div>
         <div class="stat-box"><small>انتصاراتك</small><b>${myWins}</b></div>
         <div class="stat-box"><small>مواجهاتك</small><b>${myMatches}</b></div>
-        <div class="stat-box"><small>الأسئلة</small><b>${Q.length}</b></div>
       </div>
-      <div class="status-foot">السرعة في الإجابة الصحيحة تزيد نقاطك، والنتيجة تُكشف بعد انتهاء الطرفين أو الوقت.</div>
+      <div class="status-foot">تقييمك يبدأ من 2000 (+15 فوز / -15 خسارة)، وكل فوز يضيف نقطة لترتيب قبيلتك.</div>
     </div>
     <div class="section-card">
       <div class="section-head"><h2>أقوى القبايل الحين</h2><button id="allBoard">الترتيب كامل &lsaquo;</button></div>
@@ -1114,15 +1209,65 @@ function next(){
 }
 function end(){
   clearInterval(tick);clearTimeout(timer);clearTimeout(limit);
-  ref.off();const x=pts(uid),y=pts(foeId());
-  if(x>y){
-    myWins++;
+  ref.off();
+  const x=pts(uid), foe=R.p[foeId()], y=pts(foeId());
+  const won=x>y, lost=x<y;
+  let deltaWins=0, deltaRating=0;
+
+  if(won){
+    myWins++; myStreak++; deltaWins=1; deltaRating=15;
     db.ref('wins/'+me).set(firebase.database.ServerValue.increment(1));
+  }else if(lost){
+    myStreak=0; deltaRating=-15;
   }
+
+  myRating=Math.max(0,myRating+deltaRating);
+  localStorage.setItem('tq_streak',String(myStreak));
+  localStorage.setItem('tq_rating',String(myRating));
+
+  const board={...W};
+  if(deltaWins)board[me]=(Number(board[me])||0)+deltaWins;
+  const sorted=Object.entries(board).sort((a,b)=>(Number(b[1])||0)-(Number(a[1])||0));
+  const rankIdx=sorted.findIndex(([k])=>k===me);
+  const myTribeWins=Number(board[me])||0;
+  const prevEntry=rankIdx>0?sorted[rankIdx-1]:null;
+  const gapMsg=prevEntry
+    ?`باقي لقبيلة ${esc(me)} ${Math.max(1,(Number(prevEntry[1])||0)-myTribeWins+1)} فوز وتتعدّى ${esc(prevEntry[0])}!`
+    :(rankIdx===0?'قبيلتك في المركز الأول حالياً!':'العب جولات أكثر لتظهر قبيلتك في الترتيب.');
+
+  const headline=won?'فوز مستحق!':lost?'خسرت الجولة':'تعادل مشرف!';
+  const titleCls=won?'':lost?'loss':'draw';
+  const ratingBadge=`${myRating} (${deltaRating>0?'+'+deltaRating:deltaRating})`;
+  const rankBadge=rankIdx>=0?`#${rankIdx+1}`:'—';
+  const shareText=encodeURIComponent(`${headline} في تحدي القبايل — ${me} (${x}) ضد ${foe.t} (${y}) | سلسلة الفوز: ${myStreak} | التقييم: ${myRating} | ترتيب القبيلة: ${rankBadge}`);
+
   app.innerHTML=`
-    <div class="hero-card"><h1>${x>y?'فزت لقبيلتك':x<y?'خسرت الجولة':'تعادل'}</h1><p>${esc(me)}: ${x} — ${esc(R.p[foeId()].t)}: ${y}</p></div>
-    <button class="cta-dark" id="r">تحدي جديد</button>
-    <div class="section-card"><div class="section-head"><h2>ترتيب القبايل</h2></div><div id="lbList">${boardRows(5)}</div></div>
+    <div class="end-card">
+      <h1 class="end-title ${titleCls}">${headline}</h1>
+      <div class="streak-pill">سلسلة فوز: ${myStreak}</div>
+      <div class="vs-box">
+        <div class="vs-team"><small>${esc(me)}</small><b>${x}</b></div>
+        <span>-</span>
+        <div class="vs-team"><small>${esc(foe.t)}</small><b>${y}</b></div>
+      </div>
+      <div class="end-meta">
+        <div>التقييم: ${ratingBadge}</div>
+        <div>ترتيب القبيلة الآن: ${rankBadge}</div>
+      </div>
+      <div class="end-meta">
+        <div>نقاط الجولة: ${x}</div>
+        <div>نقاط القبيلة: ${myTribeWins}${deltaWins?' (+1)':''}</div>
+      </div>
+      <div class="gap-banner">${gapMsg}</div>
+      <div class="end-actions">
+        <button class="btn-gold" id="r">العب مرة ثانية</button>
+        <a class="btn-dark" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${shareText}">شارك النتيجة في X</a>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-head"><h2>ترتيب أعلى القبايل</h2></div>
+      <div id="lbList">${sorted.slice(0,5).map(([k,w],i)=>`<div class="lb-row ${i===0?'top1':''}"><div class="left"><span class="num">${i+1}</span><span>${esc(k)}</span></div><b>${Number(w)||0} فوز</b></div>`).join('')||boardRows(5)}</div>
+    </div>
   `;
   document.getElementById('r').onclick=()=>home('play');
 }
